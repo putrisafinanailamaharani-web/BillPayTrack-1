@@ -8,7 +8,7 @@ import { useLanguage } from "@/lib/i18n";
 
 export default function Dashboard() {
   const { bills, expenses } = useStore();
-  const { t } = useLanguage();
+  const { t, formatCurrency } = useLanguage();
 
   // Calculations
   const now = new Date();
@@ -64,9 +64,9 @@ export default function Dashboard() {
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalBillsAmount.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(totalBillsAmount)}</div>
             <p className="text-xs text-muted-foreground">
-              ${paidBillsAmount.toFixed(2)} {t("dashboard.paidSoFar")}
+              {formatCurrency(paidBillsAmount)} {t("dashboard.paidSoFar")}
             </p>
           </CardContent>
         </Card>
@@ -92,9 +92,9 @@ export default function Dashboard() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalWeeklyExpenses.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(totalWeeklyExpenses)}</div>
             <p className="text-xs text-muted-foreground">
-              ${totalTodayExpenses.toFixed(2)} {t("dashboard.today")}
+              {formatCurrency(totalTodayExpenses)} {t("dashboard.today")}
             </p>
           </CardContent>
         </Card>
@@ -123,8 +123,9 @@ export default function Dashboard() {
               <BarChart data={barData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted-foreground)/0.2)" />
                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => formatCurrency(value)} />
                 <Tooltip 
+                  formatter={(value: number) => formatCurrency(value)}
                   cursor={{fill: 'hsl(var(--muted)/0.5)'}}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
@@ -152,6 +153,7 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted-foreground)/0.2)" />
                 <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip 
+                  formatter={(value: number) => formatCurrency(value)}
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
                 />
                 <Area type="monotone" dataKey="amount" stroke="hsl(var(--secondary))" fillOpacity={1} fill="url(#colorAmount)" strokeWidth={2} />

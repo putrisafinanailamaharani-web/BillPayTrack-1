@@ -38,7 +38,7 @@ const billSchema = z.object({
 
 export default function Bills() {
   const { bills, addBill, deleteBill, toggleBillStatus, editBill } = useStore();
-  const { t } = useLanguage();
+  const { t, formatCurrency } = useLanguage();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -99,7 +99,7 @@ export default function Bills() {
     
     const tableData = filteredBills.map(b => [
       b.name, 
-      `$${b.amount}`, 
+      formatCurrency(b.amount),
       format(parseISO(b.dueDate), "MMM dd, yyyy"), 
       b.status
     ]);
@@ -231,7 +231,7 @@ export default function Bills() {
                     <p className="text-sm text-muted-foreground">{t(`cat.${bill.category}`) || bill.category}</p>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-xl">${bill.amount.toFixed(2)}</div>
+                    <div className="font-bold text-xl">{formatCurrency(bill.amount)}</div>
                     <div className={cn("text-xs font-medium px-2 py-1 rounded-full inline-block mt-1 border", statusColor)}>
                       {statusText}
                     </div>

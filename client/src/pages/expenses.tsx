@@ -37,7 +37,7 @@ const CATEGORIES = [
 
 export default function Expenses() {
   const { expenses, addExpense, deleteExpense } = useStore();
-  const { t } = useLanguage();
+  const { t, formatCurrency, currencySymbol } = useLanguage();
   const [customCategory, setCustomCategory] = useState("");
 
   const form = useForm<z.infer<typeof expenseSchema>>({
@@ -91,12 +91,12 @@ export default function Expenses() {
               <div className="grid gap-2">
                 <label className="text-sm font-medium">{t("bills.amount")}</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol}</span>
                   <Input 
                     type="number" 
                     step="0.01" 
                     placeholder="0.00" 
-                    className="pl-7 text-lg font-medium"
+                    className="pl-8 text-lg font-medium"
                     {...form.register("amount")} 
                   />
                 </div>
@@ -158,7 +158,7 @@ export default function Expenses() {
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="font-bold text-lg">-${expense.amount.toFixed(2)}</span>
+                      <span className="font-bold text-lg">-{formatCurrency(expense.amount)}</span>
                       <Button 
                         variant="ghost" 
                         size="icon" 

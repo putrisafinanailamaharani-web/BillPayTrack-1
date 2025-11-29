@@ -219,6 +219,8 @@ type LanguageContextType = {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  formatCurrency: (amount: number) => string;
+  currencySymbol: string;
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -236,8 +238,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return translations[language][key] || key;
   };
 
+  const formatCurrency = (amount: number) => {
+    let locale = "en-US";
+    let currency = "USD";
+
+    if (language === "id") {
+      locale = "id-ID";
+      currency = "IDR";
+    } else if (language === "es") {
+      locale = "es-ES";
+      currency = "EUR";
+    }
+
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: currency,
+    }).format(amount);
+  };
+
+  const currencySymbol = language === "id" ? "Rp" : language === "es" ? "€" : "$";
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, formatCurrency, currencySymbol }}>
       {children}
     </LanguageContext.Provider>
   );
