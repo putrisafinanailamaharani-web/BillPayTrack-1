@@ -27,6 +27,7 @@ import { z } from "zod";
 import { cn } from "@/lib/utils";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { useLanguage } from "@/lib/i18n";
 
 const billSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -37,6 +38,7 @@ const billSchema = z.object({
 
 export default function Bills() {
   const { bills, addBill, deleteBill, toggleBillStatus, editBill } = useStore();
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -115,12 +117,12 @@ export default function Bills() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-foreground">Bill Reminder</h1>
-          <p className="text-muted-foreground mt-1">Manage your upcoming payments.</p>
+          <h1 className="text-3xl font-heading font-bold text-foreground">{t("bills.title")}</h1>
+          <p className="text-muted-foreground mt-1">{t("bills.subtitle")}</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={exportPDF} className="gap-2">
-             <Download className="w-4 h-4" /> Export
+             <Download className="w-4 h-4" /> {t("bills.export")}
           </Button>
           <Dialog open={isAddOpen} onOpenChange={(open) => {
             setIsAddOpen(open);
@@ -131,55 +133,55 @@ export default function Bills() {
           }}>
             <DialogTrigger asChild>
               <Button className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-105">
-                <Plus className="w-4 h-4" /> Add Bill
+                <Plus className="w-4 h-4" /> {t("bills.add")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>{editingBill ? "Edit Bill" : "Add New Bill"}</DialogTitle>
+                <DialogTitle>{editingBill ? t("bills.edit") : t("bills.add")}</DialogTitle>
                 <DialogDescription>
-                  Enter the details for your bill payment.
+                  {t("bills.dialogDesc")}
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
                 <div className="grid gap-2">
-                  <label className="text-sm font-medium">Bill Name</label>
+                  <label className="text-sm font-medium">{t("bills.name")}</label>
                   <Input placeholder="e.g. Rent, Netflix" {...form.register("name")} />
                   {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
-                    <label className="text-sm font-medium">Amount</label>
+                    <label className="text-sm font-medium">{t("bills.amount")}</label>
                     <Input type="number" step="0.01" placeholder="0.00" {...form.register("amount")} />
                     {form.formState.errors.amount && <p className="text-xs text-destructive">{form.formState.errors.amount.message}</p>}
                   </div>
                   <div className="grid gap-2">
-                    <label className="text-sm font-medium">Due Date</label>
+                    <label className="text-sm font-medium">{t("bills.dueDate")}</label>
                     <Input type="date" {...form.register("dueDate")} />
                     {form.formState.errors.dueDate && <p className="text-xs text-destructive">{form.formState.errors.dueDate.message}</p>}
                   </div>
                 </div>
 
                 <div className="grid gap-2">
-                  <label className="text-sm font-medium">Category</label>
+                  <label className="text-sm font-medium">{t("bills.category")}</label>
                    <Select onValueChange={(val) => form.setValue("category", val)} defaultValue={form.getValues("category")}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Housing">Housing</SelectItem>
-                      <SelectItem value="Utilities">Utilities</SelectItem>
-                      <SelectItem value="Subscriptions">Subscriptions</SelectItem>
-                      <SelectItem value="Insurance">Insurance</SelectItem>
-                      <SelectItem value="Credit Card">Credit Card</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
+                      <SelectItem value="Housing">{t("cat.Housing")}</SelectItem>
+                      <SelectItem value="Utilities">{t("cat.Utilities")}</SelectItem>
+                      <SelectItem value="Subscriptions">{t("cat.Subscriptions")}</SelectItem>
+                      <SelectItem value="Insurance">{t("cat.Insurance")}</SelectItem>
+                      <SelectItem value="Credit Card">{t("cat.Credit Card")}</SelectItem>
+                      <SelectItem value="Other">{t("cat.Other")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <DialogFooter>
-                  <Button type="submit">{editingBill ? "Save Changes" : "Add Bill"}</Button>
+                  <Button type="submit">{editingBill ? t("bills.save") : t("bills.addBtn")}</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -192,7 +194,7 @@ export default function Bills() {
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input 
-            placeholder="Search bills..." 
+            placeholder={t("bills.search")} 
             className="pl-9 bg-background" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -202,12 +204,12 @@ export default function Bills() {
           <Filter className="w-4 h-4 text-muted-foreground" />
           <Select value={statusFilter} onValueChange={(val: any) => setStatusFilter(val)}>
             <SelectTrigger className="w-full sm:w-[150px] bg-background">
-              <SelectValue placeholder="Filter by status" />
+              <SelectValue placeholder={t("bills.filterStatus")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
-              <SelectItem value="unpaid">Unpaid</SelectItem>
+              <SelectItem value="all">{t("bills.statusAll")}</SelectItem>
+              <SelectItem value="paid">{t("bills.statusPaid")}</SelectItem>
+              <SelectItem value="unpaid">{t("bills.statusUnpaid")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -218,7 +220,7 @@ export default function Bills() {
         {filteredBills.map((bill) => {
            const statusColor = getStatusColor(bill);
            const daysLeft = differenceInDays(parseISO(bill.dueDate), new Date());
-           let statusText = bill.status === 'paid' ? 'Paid' : (daysLeft < 0 ? `Overdue by ${Math.abs(daysLeft)} days` : (daysLeft === 0 ? 'Due Today' : `Due in ${daysLeft} days`));
+           let statusText = bill.status === 'paid' ? t("bills.statusPaid") : (daysLeft < 0 ? `${t("bills.overdue")} ${Math.abs(daysLeft)} ${t("bills.days")}` : (daysLeft === 0 ? t("bills.dueToday") : `${t("bills.dueIn")} ${daysLeft} ${t("bills.days")}`));
 
            return (
             <Card key={bill.id} className="group relative overflow-hidden transition-all hover:shadow-md border-l-4 border-l-transparent hover:border-l-primary">
@@ -226,7 +228,7 @@ export default function Bills() {
                 <div className="flex justify-between items-start mb-4">
                   <div className="space-y-1">
                     <h3 className="font-heading font-semibold text-lg">{bill.name}</h3>
-                    <p className="text-sm text-muted-foreground">{bill.category}</p>
+                    <p className="text-sm text-muted-foreground">{t(`cat.${bill.category}`) || bill.category}</p>
                   </div>
                   <div className="text-right">
                     <div className="font-bold text-xl">${bill.amount.toFixed(2)}</div>
@@ -238,7 +240,7 @@ export default function Bills() {
                 
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-dashed border-border">
                   <div className="text-sm text-muted-foreground">
-                    Due: <span className="font-medium text-foreground">{format(parseISO(bill.dueDate), "MMM dd, yyyy")}</span>
+                    {t("bills.due")}: <span className="font-medium text-foreground">{format(parseISO(bill.dueDate), "MMM dd, yyyy")}</span>
                   </div>
                   <div className="flex gap-2">
                     <Button 
@@ -263,7 +265,7 @@ export default function Bills() {
                       className="h-8 text-xs"
                       onClick={() => toggleBillStatus(bill.id)}
                     >
-                      {bill.status === 'paid' ? "Mark Unpaid" : "Mark Paid"}
+                      {bill.status === 'paid' ? t("bills.markUnpaid") : t("bills.markPaid")}
                     </Button>
                   </div>
                 </div>

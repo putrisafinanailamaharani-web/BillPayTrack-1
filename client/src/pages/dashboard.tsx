@@ -4,9 +4,11 @@ import { format, isSameMonth, isSameWeek, parseISO, isToday } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, AreaChart, Area } from "recharts";
 import { ArrowUpRight, CheckCircle2, AlertCircle, TrendingUp, Wallet } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Dashboard() {
   const { bills, expenses } = useStore();
+  const { t } = useLanguage();
 
   // Calculations
   const now = new Date();
@@ -30,7 +32,7 @@ export default function Dashboard() {
   }, {} as Record<string, number>);
 
   const barData = Object.keys(expensesByCategory).map(key => ({
-    name: key,
+    name: t(`cat.${key}`) || key,
     amount: expensesByCategory[key]
   }));
 
@@ -50,28 +52,28 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Here's what's happening with your finance today.</p>
+        <h1 className="text-3xl font-heading font-bold text-foreground">{t("dashboard.title")}</h1>
+        <p className="text-muted-foreground mt-1">{t("dashboard.subtitle")}</p>
       </div>
 
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="glass card-hover border-l-4 border-l-primary">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Bills This Month</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("dashboard.billsMonth")}</CardTitle>
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">${totalBillsAmount.toFixed(2)}</div>
             <p className="text-xs text-muted-foreground">
-              ${paidBillsAmount.toFixed(2)} paid so far
+              ${paidBillsAmount.toFixed(2)} {t("dashboard.paidSoFar")}
             </p>
           </CardContent>
         </Card>
 
         <Card className="glass card-hover border-l-4 border-l-secondary">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Paid Bills</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("dashboard.paidBills")}</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -79,27 +81,27 @@ export default function Dashboard() {
               {currentMonthBills.filter(b => b.status === 'paid').length} / {currentMonthBills.length}
             </div>
             <p className="text-xs text-muted-foreground">
-              Bills cleared
+              {t("dashboard.billsCleared")}
             </p>
           </CardContent>
         </Card>
 
         <Card className="glass card-hover border-l-4 border-l-destructive">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Weekly Spend</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("dashboard.weeklySpend")}</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">${totalWeeklyExpenses.toFixed(2)}</div>
             <p className="text-xs text-muted-foreground">
-              ${totalTodayExpenses.toFixed(2)} today
+              ${totalTodayExpenses.toFixed(2)} {t("dashboard.today")}
             </p>
           </CardContent>
         </Card>
         
         <Card className="glass card-hover border-l-4 border-l-accent">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Financial Health</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("dashboard.financialHealth")}</CardTitle>
             <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -113,8 +115,8 @@ export default function Dashboard() {
         {/* Expenses by Category Chart */}
         <Card className="col-span-4 glass">
           <CardHeader>
-            <CardTitle>Spending by Category</CardTitle>
-            <CardDescription>Where your money went this month.</CardDescription>
+            <CardTitle>{t("dashboard.spendingCategory")}</CardTitle>
+            <CardDescription>{t("dashboard.spendingCategorySub")}</CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
             <ResponsiveContainer width="100%" height={300}>
@@ -135,8 +137,8 @@ export default function Dashboard() {
         {/* Daily Trend Chart */}
         <Card className="col-span-3 glass">
           <CardHeader>
-            <CardTitle>Daily Trend</CardTitle>
-            <CardDescription>Daily spending activity.</CardDescription>
+            <CardTitle>{t("dashboard.dailyTrend")}</CardTitle>
+            <CardDescription>{t("dashboard.dailyTrendSub")}</CardDescription>
           </CardHeader>
           <CardContent>
              <ResponsiveContainer width="100%" height={300}>

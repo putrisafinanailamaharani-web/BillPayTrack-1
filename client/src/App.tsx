@@ -1,5 +1,6 @@
 import { Switch, Route } from "wouter";
 import { StoreProvider } from "@/lib/store";
+import { LanguageProvider } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/toaster";
 import Dashboard from "@/pages/dashboard";
 import Bills from "@/pages/bills";
@@ -20,12 +21,14 @@ function Router() {
 
 function App() {
   return (
-    <StoreProvider>
-      <Layout>
-        <Router />
-        <Toaster />
-      </Layout>
-    </StoreProvider>
+    <LanguageProvider>
+      <StoreProvider>
+        <Layout>
+          <Router />
+          <Toaster />
+        </Layout>
+      </StoreProvider>
+    </LanguageProvider>
   );
 }
 

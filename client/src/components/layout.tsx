@@ -1,14 +1,22 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Receipt, Wallet, Moon, Sun, Menu } from "lucide-react";
+import { LayoutDashboard, Receipt, Wallet, Moon, Sun, Menu, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isDark, setIsDark] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const { t, setLanguage, language } = useLanguage();
 
   useEffect(() => {
     if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
@@ -23,9 +31,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   const navItems = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/bills", label: "Bill Reminder", icon: Receipt },
-    { href: "/expenses", label: "Expense Tracker", icon: Wallet },
+    { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { href: "/bills", label: t("nav.bills"), icon: Receipt },
+    { href: "/expenses", label: t("nav.expenses"), icon: Wallet },
   ];
 
   const Sidebar = ({ className }: { className?: string }) => (
@@ -34,7 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
           <Wallet className="w-5 h-5 text-primary-foreground" />
         </div>
-        <span className="font-heading font-bold text-xl text-sidebar-foreground">FlowCash</span>
+        <span className="font-heading font-bold text-xl text-sidebar-foreground">{t("app.name")}</span>
       </div>
 
       <nav className="flex-1 px-4 py-4 space-y-2">
@@ -59,14 +67,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-sidebar-border">
+      <div className="p-4 border-t border-sidebar-border space-y-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+             <Button
+              variant="ghost"
+              className="w-full justify-start gap-3 text-muted-foreground"
+            >
+              <Globe className="w-5 h-5" />
+              {language === "en" ? "English" : language === "id" ? "Bahasa" : "Español"}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-48">
+            <DropdownMenuItem onClick={() => setLanguage("en")}>English</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage("id")}>Bahasa Indonesia</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage("es")}>Español</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-muted-foreground"
           onClick={toggleTheme}
         >
           {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          {isDark ? "Light Mode" : "Dark Mode"}
+          {isDark ? t("nav.lightMode") : t("nav.darkMode")}
         </Button>
       </div>
     </div>
@@ -85,7 +110,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <Wallet className="w-5 h-5 text-primary-foreground" />
           </div>
-          <span className="font-heading font-bold text-lg">FlowCash</span>
+          <span className="font-heading font-bold text-lg">{t("app.name")}</span>
         </div>
         <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
           <SheetTrigger asChild>
